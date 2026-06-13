@@ -1,0 +1,56 @@
+{
+  "uid": "triply-client-experience",
+  "title": "Triply Client Experience",
+  "tags": ["triply", "observability", "client"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-30m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "CSRF Endpoint Traffic",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "sum(rate(triply_http_server_requests_total{http_route=\"/api/Csrf/token\"}[5m]))", "legendFormat": "csrf token requests" }]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Auth Recovery Signals",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 0 },
+      "targets": [
+        { "refId": "A", "expr": "sum(rate(triply_auth_events_total{auth_action=\"refresh\",auth_outcome=\"success\"}[5m]))", "legendFormat": "refresh success" },
+        { "refId": "B", "expr": "sum(rate(triply_auth_events_total{auth_action=\"refresh\",auth_outcome=\"failure\"}[5m]))", "legendFormat": "refresh failure" }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Rate Limits by Policy",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 9 },
+      "targets": [{ "refId": "A", "expr": "sum by (rate_limit_policy) (rate(triply_rate_limit_rejections_total[5m]))", "legendFormat": "{{rate_limit_policy}}" }]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Client-Facing Error Routes",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 9 },
+      "targets": [{ "refId": "A", "expr": "sum by (http_route) (rate(triply_http_server_requests_total{http_status_class=~\"4xx|5xx\"}[5m]))", "legendFormat": "{{http_route}}" }]
+    },
+    {
+      "id": 5,
+      "type": "logs",
+      "title": "User-Facing Failures",
+      "datasource": { "type": "loki", "uid": "triply-loki" },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 18 },
+      "options": { "showLabels": true, "showTime": true, "sortOrder": "Descending", "wrapLogMessage": true },
+      "targets": [{ "refId": "A", "expr": "{job=\"triplyapi\"} |~ \"AuthLoginFailed|csrf_validation_failed|HttpRequestFailed|TripGenerateFailed\"" }]
+    }
+  ]
+}

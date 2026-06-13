@@ -1,0 +1,106 @@
+{
+  "uid": "triply-executive-overview",
+  "title": "Triply Executive Overview",
+  "tags": ["triply", "observability", "executive"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-30m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "HTTP Request Rate",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 8, "w": 6, "x": 0, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "values": false } },
+      "targets": [{ "refId": "A", "expr": "sum(rate(triply_http_server_requests_total[5m]))" }]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "HTTP Error Rate",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 8, "w": 6, "x": 6, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "values": false } },
+      "targets": [{ "refId": "A", "expr": "sum(rate(triply_http_server_requests_total{http_status_class=~\"4xx|5xx\"}[5m]))" }]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "HTTP p95 Latency",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "ms" }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "values": false } },
+      "targets": [{ "refId": "A", "expr": "histogram_quantile(0.95, sum by (le) (rate(triply_http_server_duration_milliseconds_bucket[5m])))" }]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "In-Flight Requests",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "none" }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "values": false } },
+      "targets": [{ "refId": "A", "expr": "sum(triply_http_server_in_flight)" }]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Trip Generation Success %",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 8 },
+      "fieldConfig": { "defaults": { "unit": "percent" }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "values": false } },
+      "targets": [{
+        "refId": "A",
+        "expr": "100 * sum(rate(triply_trip_generation_requests_total{trip_generation_outcome=\"success\"}[5m])) / clamp_min(sum(rate(triply_trip_generation_requests_total[5m])), 0.001)"
+      }]
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Refresh Failures / sec",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 8 },
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "values": false } },
+      "targets": [{ "refId": "A", "expr": "sum(rate(triply_auth_events_total{auth_action=\"refresh\",auth_outcome=\"failure\"}[5m]))" }]
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Rate Limit Rejections / sec",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 8 },
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "values": false } },
+      "targets": [{ "refId": "A", "expr": "sum(rate(triply_rate_limit_rejections_total[5m]))" }]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Top Failing Routes",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 16 },
+      "targets": [{
+        "refId": "A",
+        "expr": "topk(5, sum by (http_route) (rate(triply_http_server_requests_total{http_status_class=~\"4xx|5xx\"}[5m])))",
+        "legendFormat": "{{http_route}}"
+      }]
+    },
+    {
+      "id": 9,
+      "type": "logs",
+      "title": "Recent Errors",
+      "datasource": { "type": "loki", "uid": "triply-loki" },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 16 },
+      "options": { "showLabels": true, "showTime": true, "sortOrder": "Descending", "wrapLogMessage": true },
+      "targets": [{ "refId": "A", "expr": "{job=\"triplyapi\"} |= \"\\\"LogLevel\\\":\\\"Error\\\"\"" }]
+    }
+  ]
+}

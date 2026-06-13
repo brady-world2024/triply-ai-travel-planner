@@ -1,0 +1,67 @@
+{
+  "uid": "triply-auth-security",
+  "title": "Triply Auth & Security",
+  "tags": ["triply", "observability", "auth", "security"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-30m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Auth Events by Action / Outcome",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 10, "w": 12, "x": 0, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "sum by (auth_action, auth_outcome) (rate(triply_auth_events_total[5m]))", "legendFormat": "{{auth_action}} / {{auth_outcome}}" }]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Security Events by Event / Outcome",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 10, "w": 12, "x": 12, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "sum by (security_event, security_outcome) (rate(triply_security_events_total[5m]))", "legendFormat": "{{security_event}} / {{security_outcome}}" }]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Refresh Failures / sec",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 10 },
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "values": false } },
+      "targets": [{ "refId": "A", "expr": "sum(rate(triply_auth_events_total{auth_action=\"refresh\",auth_outcome=\"failure\"}[5m]))" }]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "CSRF Failures / sec",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 10 },
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "values": false } },
+      "targets": [{ "refId": "A", "expr": "sum(rate(triply_security_events_total{security_event=\"csrf_validation\",security_outcome=\"failure\"}[5m]))" }]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Rate Limits / sec",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 10 },
+      "fieldConfig": { "defaults": { "unit": "reqps" }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"], "values": false } },
+      "targets": [{ "refId": "A", "expr": "sum(rate(triply_rate_limit_rejections_total[5m]))" }]
+    },
+    {
+      "id": 6,
+      "type": "logs",
+      "title": "Recent Auth and CSRF Failures",
+      "datasource": { "type": "loki", "uid": "triply-loki" },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 18 },
+      "options": { "showLabels": true, "showTime": true, "sortOrder": "Descending", "wrapLogMessage": true },
+      "targets": [{ "refId": "A", "expr": "{job=\"triplyapi\"} |~ \"Auth|CsrfValidationFailed\"" }]
+    }
+  ]
+}

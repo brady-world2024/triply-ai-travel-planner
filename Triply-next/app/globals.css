@@ -1,0 +1,146 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  margin: 0;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .a4-page {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .print-flat {
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+@layer base {
+  :root {
+    --font-sans: "Aptos", "SF Pro Text", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+
+    --background: 34 41% 96%;
+    --foreground: 214 29% 16%;
+    --card: 0 0% 100%;
+    --card-foreground: 214 29% 16%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 214 29% 16%;
+    --primary: 16 58% 43%;
+    --primary-foreground: 32 46% 98%;
+    --secondary: 34 33% 92%;
+    --secondary-foreground: 214 29% 19%;
+    --muted: 34 26% 93%;
+    --muted-foreground: 215 13% 42%;
+    --accent: 31 45% 92%;
+    --accent-foreground: 214 28% 19%;
+    --destructive: 0 74% 56%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 32 25% 85%;
+    --input: 32 24% 82%;
+    --ring: 16 58% 43%;
+    --chart-1: 16 58% 43%;
+    --chart-2: 173 40% 37%;
+    --chart-3: 200 36% 28%;
+    --chart-4: 45 82% 62%;
+    --chart-5: 27 77% 60%;
+    --radius: 1rem;
+  }
+
+  .dark {
+    --background: 216 24% 11%;
+    --foreground: 35 31% 95%;
+    --card: 216 24% 14%;
+    --card-foreground: 35 31% 95%;
+    --popover: 216 24% 12%;
+    --popover-foreground: 35 31% 95%;
+    --primary: 17 62% 62%;
+    --primary-foreground: 220 33% 12%;
+    --secondary: 216 20% 19%;
+    --secondary-foreground: 35 31% 95%;
+    --muted: 216 18% 18%;
+    --muted-foreground: 214 12% 68%;
+    --accent: 216 18% 19%;
+    --accent-foreground: 35 31% 95%;
+    --destructive: 0 63% 41%;
+    --destructive-foreground: 35 31% 95%;
+    --border: 216 16% 24%;
+    --input: 216 16% 24%;
+    --ring: 17 62% 62%;
+    --chart-1: 17 62% 62%;
+    --chart-2: 172 42% 52%;
+    --chart-3: 201 48% 60%;
+    --chart-4: 43 81% 63%;
+    --chart-5: 27 76% 62%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply text-foreground;
+    font-family: var(--font-sans);
+    background:
+      radial-gradient(circle at top left, rgba(245, 189, 123, 0.18), transparent 24%),
+      radial-gradient(circle at top right, rgba(113, 154, 169, 0.12), transparent 26%),
+      linear-gradient(180deg, hsl(var(--background)) 0%, hsl(34 41% 95%) 100%);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.2);
+    color: hsl(var(--foreground));
+  }
+}
+
+@layer components {
+  .triply-shell {
+    @apply mx-auto w-full max-w-6xl px-4;
+  }
+
+  .triply-panel {
+    @apply rounded-[28px] border border-white/75 bg-white/90 shadow-[0_20px_52px_rgba(35,33,28,0.07)] backdrop-blur-sm;
+  }
+
+  .triply-subtle-panel {
+    @apply rounded-[24px] border border-white/75 bg-white/75 shadow-[0_10px_24px_rgba(35,33,28,0.05)] backdrop-blur-sm;
+  }
+
+  .triply-kicker {
+    @apply text-[11px] font-semibold uppercase tracking-[0.24em] text-muted-foreground;
+  }
+
+  .triply-fade-divider {
+    background: linear-gradient(90deg, transparent 0%, hsl(var(--border)) 18%, hsl(var(--border)) 82%, transparent 100%);
+  }
+}
+
+@layer utilities {
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+}

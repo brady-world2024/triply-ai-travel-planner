@@ -1,0 +1,17 @@
+FROM mcr.microsoft.com/dotnet/sdk:9.0
+WORKDIR /app
+
+
+COPY TriplyApi.csproj ./
+RUN dotnet restore
+
+
+COPY . .
+
+ENV ASPNETCORE_URLS=http://+:8080
+EXPOSE 8080
+
+
+ENV DOTNET_USE_POLLING_FILE_WATCHER=1
+
+CMD ["dotnet", "watch", "run", "--urls", "http://0.0.0.0:8080"]

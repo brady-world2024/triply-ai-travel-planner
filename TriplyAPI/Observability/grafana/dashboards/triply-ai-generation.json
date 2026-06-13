@@ -1,0 +1,68 @@
+{
+  "uid": "triply-ai-generation",
+  "title": "Triply AI Generation",
+  "tags": ["triply", "observability", "ai"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-30m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Trip Generation Outcomes",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "sum by (trip_generation_outcome) (rate(triply_trip_generation_requests_total[5m]))", "legendFormat": "{{trip_generation_outcome}}" }]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Provider Calls by Provider / Outcome",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "sum by (ai_provider, trip_generation_outcome) (rate(triply_trip_generation_provider_calls_total[5m]))", "legendFormat": "{{ai_provider}} / {{trip_generation_outcome}}" }]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Trip Generation p95 by Provider",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 9 },
+      "fieldConfig": { "defaults": { "unit": "ms" }, "overrides": [] },
+      "targets": [{ "refId": "A", "expr": "histogram_quantile(0.95, sum by (ai_provider, le) (rate(triply_trip_generation_duration_milliseconds_bucket[5m])))", "legendFormat": "{{ai_provider}}" }]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Fallbacks and Upstream Rate Limits",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 9 },
+      "targets": [
+        { "refId": "A", "expr": "sum(rate(triply_trip_generation_fallbacks_total[5m]))", "legendFormat": "fallbacks" },
+        { "refId": "B", "expr": "sum(rate(triply_rate_limit_rejections_total{rate_limit_policy=\"open_ai_generation\"}[5m]))", "legendFormat": "generation rate limits" }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Generated Itinerary Size",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 18 },
+      "targets": [
+        { "refId": "A", "expr": "sum(rate(triply_trip_generation_itinerary_days_sum[5m])) / clamp_min(sum(rate(triply_trip_generation_itinerary_days_count[5m])), 0.001)", "legendFormat": "avg day count" },
+        { "refId": "B", "expr": "sum(rate(triply_trip_generation_schedule_items_sum[5m])) / clamp_min(sum(rate(triply_trip_generation_schedule_items_count[5m])), 0.001)", "legendFormat": "avg schedule items" }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "logs",
+      "title": "Generation Failures and Fallback Logs",
+      "datasource": { "type": "loki", "uid": "triply-loki" },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 18 },
+      "options": { "showLabels": true, "showTime": true, "sortOrder": "Descending", "wrapLogMessage": true },
+      "targets": [{ "refId": "A", "expr": "{job=\"triplyapi\"} |~ \"TripGeneration|TravelAdvisorCompleted|TripGenerateFailed\"" }]
+    }
+  ]
+}

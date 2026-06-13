@@ -1,0 +1,54 @@
+{
+  "uid": "triply-api-performance",
+  "title": "Triply API Performance",
+  "tags": ["triply", "observability", "api"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-30m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Request Rate by Route",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "sum by (http_route) (rate(triply_http_server_requests_total[5m]))", "legendFormat": "{{http_route}}" }]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Error Rate by Route",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "sum by (http_route) (rate(triply_http_server_requests_total{http_status_class=~\"4xx|5xx\"}[5m]))", "legendFormat": "{{http_route}}" }]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "p95 Latency by Route",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 9 },
+      "fieldConfig": { "defaults": { "unit": "ms" }, "overrides": [] },
+      "targets": [{ "refId": "A", "expr": "histogram_quantile(0.95, sum by (http_route, le) (rate(triply_http_server_duration_milliseconds_bucket[5m])))", "legendFormat": "{{http_route}}" }]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "In-Flight Requests",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 9 },
+      "targets": [{ "refId": "A", "expr": "sum(triply_http_server_in_flight)" }]
+    },
+    {
+      "id": 5,
+      "type": "logs",
+      "title": "Request Failures",
+      "datasource": { "type": "loki", "uid": "triply-loki" },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 18 },
+      "options": { "showLabels": true, "showTime": true, "sortOrder": "Descending", "wrapLogMessage": true },
+      "targets": [{ "refId": "A", "expr": "{job=\"triplyapi\"} |= \"HttpRequestFailed\"" }]
+    }
+  ]
+}

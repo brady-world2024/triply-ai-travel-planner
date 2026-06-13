@@ -1,0 +1,54 @@
+{
+  "uid": "triply-persistence-share",
+  "title": "Triply Persistence & Share",
+  "tags": ["triply", "observability", "persistence", "share"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": { "from": "now-30m", "to": "now" },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Trip Store Operations",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 0 },
+      "targets": [{ "refId": "A", "expr": "sum by (trip_store_operation, trip_store_outcome) (rate(triply_trip_store_operations_total[5m]))", "legendFormat": "{{trip_store_operation}} / {{trip_store_outcome}}" }]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Store p95 by Operation",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 0 },
+      "fieldConfig": { "defaults": { "unit": "ms" }, "overrides": [] },
+      "targets": [{ "refId": "A", "expr": "histogram_quantile(0.95, sum by (trip_store_operation, le) (rate(triply_trip_store_duration_milliseconds_bucket[5m])))", "legendFormat": "{{trip_store_operation}}" }]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Share Lookups by Outcome",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 9 },
+      "targets": [{ "refId": "A", "expr": "sum by (share_outcome) (rate(triply_share_lookups_total[5m]))", "legendFormat": "{{share_outcome}}" }]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Average Trip List Size",
+      "datasource": { "type": "prometheus", "uid": "triply-prometheus" },
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 9 },
+      "targets": [{ "refId": "A", "expr": "sum(rate(triply_trip_store_list_size_sum[5m])) / clamp_min(sum(rate(triply_trip_store_list_size_count[5m])), 0.001)", "legendFormat": "avg list size" }]
+    },
+    {
+      "id": 5,
+      "type": "logs",
+      "title": "Share Access Logs",
+      "datasource": { "type": "loki", "uid": "triply-loki" },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 18 },
+      "options": { "showLabels": true, "showTime": true, "sortOrder": "Descending", "wrapLogMessage": true },
+      "targets": [{ "refId": "A", "expr": "{job=\"triplyapi\"} |~ \"ShareLinkAccessed|TripCreated\"" }]
+    }
+  ]
+}

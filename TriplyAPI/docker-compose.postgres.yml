@@ -1,0 +1,22 @@
+services:
+  triply-postgres:
+    image: postgres:16-alpine
+    container_name: triply-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${TRIPLY_POSTGRES_DB:-triply}
+      POSTGRES_USER: ${TRIPLY_POSTGRES_USER:-triply}
+      POSTGRES_PASSWORD: ${TRIPLY_POSTGRES_PASSWORD:?TRIPLY_POSTGRES_PASSWORD must be set}
+      TZ: UTC
+    ports:
+      - "${TRIPLY_POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - triply_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  triply_pg_data:
